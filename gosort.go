@@ -9,7 +9,12 @@
 
 package main
 
-import "sync"
+import (
+	"fmt"
+	"strconv"
+	"strings"
+	"sync"
+)
 
 const (
 	StudentName    = "Serhii"
@@ -97,5 +102,17 @@ func ConcurrentSort(nums []int) []int {
 }
 
 func ParseNumbers(text string) ([]int, error) {
-	return nil, nil
+	var nums []int
+	for i, line := range strings.Split(text, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		n, err := strconv.Atoi(line)
+		if err != nil {
+			return nil, fmt.Errorf("line %d: invalid integer %q", i+1, line)
+		}
+		nums = append(nums, n)
+	}
+	return nums, nil
 }
