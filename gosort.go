@@ -9,6 +9,8 @@
 
 package main
 
+import "sync"
+
 const (
 	StudentName    = "Serhii"
 	StudentSurname = "Voitov"
@@ -75,10 +77,23 @@ func MergeAll(chunks [][]int) []int {
 }
 
 func SortChunks(chunks [][]int, sortFn func([]int)) {
+	var wg sync.WaitGroup
+	for _, chunk := range chunks {
+		wg.Add(1)
+		go func(c []int) {
+			defer wg.Done()
+			sortFn(c)
+		}(chunk)
+	}
+	wg.Wait()
 }
 
 func ConcurrentSort(nums []int) []int {
-	return nil
+	work := make([]int, len(nums))
+	copy(work, nums)
+	chunks := SplitChunks(work, ChunkCount(len(work)))
+	SortChunks(chunks, SortChunk)
+	return MergeAll(chunks)
 }
 
 func ParseNumbers(text string) ([]int, error) {
