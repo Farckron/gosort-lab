@@ -40,11 +40,38 @@ func SplitChunks(nums []int, k int) [][]int {
 }
 
 func MergeTwo(a, b []int) []int {
-	return nil
+	out := make([]int, 0, len(a)+len(b))
+	i, j := 0, 0
+	for i < len(a) && j < len(b) {
+		if a[i] <= b[j] {
+			out = append(out, a[i])
+			i++
+		} else {
+			out = append(out, b[j])
+			j++
+		}
+	}
+	out = append(out, a[i:]...)
+	out = append(out, b[j:]...)
+	return out
 }
 
 func MergeAll(chunks [][]int) []int {
-	return nil
+	if len(chunks) == 0 {
+		return nil
+	}
+	for len(chunks) > 1 {
+		var next [][]int
+		for i := 0; i < len(chunks); i += 2 {
+			if i+1 < len(chunks) {
+				next = append(next, MergeTwo(chunks[i], chunks[i+1]))
+			} else {
+				next = append(next, chunks[i])
+			}
+		}
+		chunks = next
+	}
+	return MergeTwo(chunks[0], nil)
 }
 
 func SortChunks(chunks [][]int, sortFn func([]int)) {
