@@ -24,7 +24,19 @@ func ChunkCount(n int) int {
 }
 
 func SplitChunks(nums []int, k int) [][]int {
-	return nil
+	size := len(nums) / k
+	extra := len(nums) % k
+	chunks := make([][]int, k)
+	start := 0
+	for i := 0; i < k; i++ {
+		end := start + size
+		if i < extra {
+			end++
+		}
+		chunks[i] = nums[start:end]
+		start = end
+	}
+	return chunks
 }
 
 func MergeTwo(a, b []int) []int {
